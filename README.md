@@ -8,7 +8,7 @@ A full-stack Retrieval-Augmented Generation (RAG) system built with **FastAPI**,
 - **Semantic Retrieval** — Vector similarity search powered by pgvector and `gemini-embedding-001` (via `google-genai` SDK)
 - **Hybrid Retrieval** — Combine vector search with GIN-indexed keyword full-text search for better recall
 - **Graph RAG** _(optional)_ — Knowledge graph extraction and retrieval via Neo4j (auto-detected with silent fallback to prevent log spam)
-- **Reranking** — Cross-encoder reranking for improved answer relevance
+- **Rank Fusion** — The vector and keyword rankings are merged by position (reciprocal rank fusion). A cross-encoder reranker was part of earlier versions, but it did not fit into the 512 MB of the free server
 - **Grounded Generation** — Context-aware answers with source citations using Gemini 1.5 Flash
 - **Conversation History** — Multi-turn conversations with context-aware follow-up
 - **Feedback System** — Thumbs up/down feedback on answers for quality tracking
@@ -108,7 +108,7 @@ RAG/
 │       └── services/
 │           ├── ingestion.py        # Document parsing, chunking, embedding
 │           ├── retrieval_service.py # Vector + hybrid retrieval
-│           ├── reranking_service.py # Cross-encoder reranking
+│           ├── reranking_service.py # Keeps the top results (cross-encoder removed)
 │           ├── generation_service.py# Gemini answer generation
 │           ├── prompt_service.py   # Prompt templates
 │           ├── document_service.py # Document CRUD & status
@@ -155,7 +155,7 @@ RAG/
 | Mode       | Description                                          |
 | ---------- | ---------------------------------------------------- |
 | **Vector** | Cosine similarity search via pgvector (accelerated with IVFFlat indexes) |
-| **Hybrid** | Vector search + GIN full-text keyword search combined    |
+| **Hybrid** | Vector search + GIN full-text keyword search, merged with reciprocal rank fusion |
 | **Graph**  | Knowledge graph traversal via Neo4j _(singleton connection check)_ |
 
 ### Generation
